@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>PosePal — Find Your Pose</title>
+<style>
+:root{--bg:#101116;--panel:#191b23;--panel2:#222530;--text:#f6f6f8;--muted:#a4a6b3;--accent:#c5f36b;--line:#30333e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0}button:focus-visible,input:focus-visible{outline:3px solid #c5f36b;outline-offset:3px}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#101116ed;backdrop-filter:blur(12px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.7px}.brand-mark{width:32px;height:32px;border-radius:11px;background:var(--accent);color:#171914;display:grid;place-items:center;font-weight:900}
+.top-note{font-size:13px;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:48px 24px 80px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-2.8px;margin:12px 0}.hero p{color:var(--muted);max-width:560px;line-height:1.65;margin:0}.count{color:var(--muted);font-size:13px;white-space:nowrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 22px}.chip{background:var(--panel);color:#d4d5dc;border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:13px}.chip.active{background:var(--accent);color:#171914;border-color:var(--accent);font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.pose-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s;cursor:pointer}.pose-card:hover{transform:translateY(-4px);border-color:#727b57}.pose-art{height:220px;background:radial-gradient(circle at 50% 40%,#353a42,#22252d 70%);display:grid;place-items:center;position:relative}.pose-art svg{height:190px;width:100%;max-width:190px}.pose-card-body{padding:15px 16px 17px}.pose-card h3{margin:0 0 5px;font-size:16px}.pose-card p{margin:0;color:var(--muted);font-size:12px}.pose-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--accent);font-size:12px;font-weight:750}.arrow{font-size:18px}
+.modal{position:fixed;inset:0;background:#050609eF;z-index:10;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.dialog{width:min(100%,850px);background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 25px 90px #0009}.dialog-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:17px;margin:0}.close{background:var(--panel2);color:white;width:36px;height:36px;border-radius:50%;font-size:20px}.preview-content{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}.preview-art{background:#252832;border-radius:16px;min-height:300px;display:grid;place-items:center}.preview-art svg{width:85%;height:290px}.instructions{display:flex;flex-direction:column;justify-content:center}.instructions p{color:var(--muted);line-height:1.65}.primary{background:var(--accent);color:#171914;border-radius:12px;padding:14px 20px;font-weight:800}.secondary{background:var(--panel2);color:white;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.camera-dialog{width:min(100%,900px)}.camera-layout{padding:18px}.camera-stage{position:relative;background:#050608;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:65vh;display:grid;place-items:center}.camera-stage video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;transform:scaleX(-1)}.camera-stage video.rear{transform:none}.camera-stage #ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:.38;filter:drop-shadow(0 0 2px #fff);z-index:2}.camera-stage canvas{display:none}.camera-placeholder{color:var(--muted);text-align:center;padding:25px;z-index:1}.camera-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px}.control-group{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.control-group input{accent-color:var(--accent);width:110px}.capture{width:62px;height:62px;border-radius:50%;background:white;border:6px solid #9b9da5;box-shadow:0 0 0 3px white}.camera-bottom{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}.status{color:var(--muted);font-size:12px;text-align:center;margin-top:10px;min-height:18px}
+.result-image{width:100%;max-height:65vh;object-fit:contain;background:#050608;border-radius:14px}.hidden{display:none!important}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{align-items:start;flex-direction:column}}
+@media(max-width:620px){main{padding:34px 16px 60px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pose-art{height:175px}.pose-art svg{height:155px}.top-note{display:none}.preview-content{grid-template-columns:1fr;padding:16px}.preview-art{min-height:220px}.preview-art svg{height:210px}.camera-stage{aspect-ratio:3/4;max-height:60vh}.camera-controls{justify-content:center}.camera-controls .control-group{width:100%;justify-content:center}.count{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark">P</span> posepal</div><div class="top-note">Find your angle. Own your moment.</div></header>
+<main>
+  <section class="hero"><div><div class="eyebrow">Your personal pose coach</div><h1>Find a pose.<br><span style="color:var(--accent)">Make it yours.</span></h1><p>Choose a pose, line yourself up with the transparent guide, and capture your picture. No photographer needed.</p></div><div class="count" id="poseCount">12 poses to explore</div></section>
+  <div class="toolbar" id="filters"></div>
+  <section class="grid" id="poseGrid" aria-label="Pose library"></section>
+</main>
+<footer>PosePal · Camera access stays on your device. Photos are not uploaded.</footer>
+
+<div class="modal" id="poseModal" role="dialog" aria-modal="true" aria-labelledby="poseTitle">
+ <div class="dialog">
+  <div class="dialog-head"><h2 id="poseTitle">Pose details</h2><button class="close" data-close="poseModal" aria-label="Close">×</button></div>
+  <div class="preview-content"><div class="preview-art" id="previewArt"></div><div class="instructions"><div class="eyebrow">Pose instructions</div><h2 id="poseName"></h2><p id="poseDescription"></p><p id="poseTip"></p><div class="actions"><button class="primary" id="startCamera">Start camera →</button><button class="secondary" data-close="poseModal">Back to poses</button></div></div></div>
+ </div>
+</div>
+
+<div class="modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+ <div class="dialog camera-dialog">
+  <div class="dialog-head"><h2 id="cameraTitle">Match the pose</h2><button class="close" id="closeCamera" aria-label="Close camera">×</button></div>
+  <div class="camera-layout">
+   <div class="camera-stage" id="cameraStage">
+    <video id="video" autoplay playsinline muted></video>
+    <img id="ghost" alt="Transparent pose reference overlay">
+    <div class="camera-placeholder" id="cameraPlaceholder">Allow camera access when your browser asks.</div>
+    <canvas id="captureCanvas"></canvas>
+   </div>
+   <div class="camera-controls">
+    <div class="control-group"><label for="opacity">Guide opacity</label><input id="opacity" type="range" min="10" max="85" value="38"><span id="opacityValue">38%</span></div>
+    <button class="capture" id="capture" aria-label="Take picture"></button>
+    <button class="secondary" id="switchCamera">Switch camera</button>
+   </div>
+   <div class="camera-bottom"><button class="secondary" id="retake" disabled>Retake</button><button class="primary" id="download" disabled>Download photo</button></div>
+   <div class="status" id="cameraStatus">Camera preview will appear here. Use HTTPS or localhost for camera access.</div>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+ <div class="dialog"><div class="dialog-head"><h2 id="resultTitle">Your photo</h2><button class="close" data-close="resultModal" aria-label="Close">×</button></div>
+ <div style="padding:20px"><img id="resultImage" class="result-image" alt="Your captured photo"><div class="actions" style="justify-content:center"><button class="primary" id="resultDownload">Download photo</button><button class="secondary" id="resultRetake">Retake</button></div></div></div>
+</div>
+
+<script>
+const poses = [
+ {id:1,name:"Confident stance",cat:"Solo",desc:"Stand tall with your feet shoulder-width apart. Shift your weight slightly onto one leg and relax your shoulders.",tip:"Keep your chin level and let your hands rest naturally.",kind:"stand"},
+ {id:2,name:"Casual walk",cat:"Solo",desc:"Take a slow step toward the camera. Let your arms swing naturally and look slightly away from the lens.",tip:"Ask someone to capture a few frames while you move.",kind:"walk"},
+ {id:3,name:"Hands in pockets",cat:"Men",desc:"Place your thumbs or hands lightly inside your pockets. Keep one knee relaxed and angle your body slightly.",tip:"Avoid pushing your shoulders up; stay relaxed.",kind:"pocket"},
+ {id:4,name:"Over the shoulder",cat:"Women",desc:"Turn your body away from the camera, then gently look back over one shoulder.",tip:"Keep your neck long and turn only as far as comfortable.",kind:"shoulder"},
+ {id:5,name:"Seated relaxed",cat:"Solo",desc:"Sit near the edge of a chair. Lean forward just a little, rest your hands loosely and angle your knees.",tip:"Keep your back comfortably long instead of stiff.",kind:"sit"},
+ {id:6,name:"Profile portrait",cat:"Solo",desc:"Turn one side toward the camera. Look into the distance and keep your shoulders soft.",tip:"Move your face slightly toward the light.",kind:"profile"},
+ {id:7,name:"Couple close",cat:"Couple",desc:"Stand close together with shoulders touching. Turn slightly toward each other and keep your expressions natural.",tip:"Try looking at each other first, then at the camera.",kind:"couple"},
+ {id:8,name:"Couple walking",cat:"Couple",desc:"Walk side by side while holding hands. Look at each other or ahead rather than focusing on the camera.",tip:"Take small, natural steps.",kind:"couplewalk"},
+ {id:9,name:"Best friends",cat:"Friends",desc:"Stand close with your shoulders angled inward. Add a casual arm around the shoulder if comfortable.",tip:"Laugh together just before the photo.",kind:"friends"},
+ {id:10,name:"Mirror selfie",cat:"Selfie",desc:"Hold your phone around chest or face height. Shift your weight to one side and keep your free arm relaxed.",tip:"Clean the mirror and keep the phone lens unobstructed.",kind:"selfie"},
+ {id:11,name:"Creative sitting",cat:"Women",desc:"Sit sideways, angle your legs diagonally and place one hand gently beside you for balance.",tip:"Keep the pose comfortable and avoid forcing your joints.",kind:"sit2"},
+ {id:12,name:"Professional headshot",cat:"Professional",desc:"Face the camera with your shoulders turned slightly. Keep your chin neutral and give a small, natural smile.",tip:"Use a simple background and soft light from the front.",kind:"head"}
+];
+const categories=["All","Solo","Men","Women","Couple","Friends","Selfie","Professional"];
+let selected=poses[0], stream=null, facing="user", photoData=null;
+const $=id=>document.getElementById(id);
+function figure(kind){
+ const stroke="#f7f8fb", fill="#c5f36b";
+ const head='<circle cx="100" cy="35" r="17" fill="'+fill+'" stroke="'+stroke+'" stroke-width="3"/>';
+ const body='<path d="M100 55 L100 125" stroke="'+stroke+'" stroke-width="11" stroke-linecap="round"/>';
+ const legs='<path d="M100 123 L78 180 M100 123 L122 180" stroke="'+stroke+'" stroke-width="11" stroke-linecap="round"/>';
+ let arms='<path d="M100 70 L68 105 M100 70 L132 105" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';
+ if(kind==="walk") arms='<path d="M100 70 L65 90 M100 70 L130 115" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';
+ if(kind==="pocket") arms='<path d="M100 70 L78 108 L88 120 M100 70 L122 108 L112 120" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';
+ if(kind==="shoulder") arms='<path d="M100 70 L65 105 M100 70 L135 100" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';
+ if(kind==="sit"||kind==="sit2") return `<svg viewBox="0 0 200 210" aria-hidden="true">${head}<path d="M100 55 L100 118 L145 118" stroke="${stroke}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M100 115 L72 160 L125 160 L150 185" stroke="${stroke}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M100 70 L65 110 M100 70 L130 105" stroke="${stroke}" stroke-width="10" stroke-linecap="round"/></svg>`;
+ if(kind==="profile") return `<svg viewBox="0 0 200 210">${head}<path d="M100 55 L100 125 L75 180 M100 125 L125 180 M100 70 L65 105 M100 70 L130 100" stroke="${stroke}" stroke-width="11" stroke-linecap="round" fill="none"/></svg>`;
+ if(kind==="couple"||kind==="couplewalk"||kind==="friends") return `<svg viewBox="0 0 200 210"><circle cx="75" cy="38" r="15" fill="${fill}" stroke="${stroke}" stroke-width="3"/><circle cx="130" cy="38" r="15" fill="${fill}" stroke="${stroke}" stroke-width="3"/><path d="M75 58 L75 125 L58 180 M75 125 L88 180 M130 58 L130 125 L112 180 M130 125 L150 180 M75 75 L105 100 L130 75" stroke="${stroke}" stroke-width="10" stroke-linecap="round" fill="none"/></svg>`;
+ if(kind==="selfie") arms='<path d="M100 70 L70 105 M100 70 L145 52 L158 30" stroke="'+stroke+'" stroke-width="10" stroke-linecap="round"/>';
+ if(kind==="head") return `<svg viewBox="0 0 200 210"><circle cx="100" cy="68" r="32" fill="${fill}" stroke="${stroke}" stroke-width="4"/><path d="M45 190 Q48 125 100 125 Q152 125 155 190" fill="none" stroke="${stroke}" stroke-width="13" stroke-linecap="round"/></svg>`;
+ return `<svg viewBox="0 0 200 210" aria-hidden="true">${head}${body}${arms}${legs}</svg>`;
+}
+function poseSvg(kind){return figure(kind).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')}
+function renderFilters(){
+ $("filters").innerHTML=categories.map(c=>`<button class="chip ${c==="All"?"active":""}" data-cat="${c}">${c}</button>`).join("");
+ $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGrid(b.dataset.cat)});
+}
+function renderGrid(cat="All"){
+ const list=cat==="All"?poses:poses.filter(p=>p.cat===cat);
+ $("poseCount").textContent=`${list.length} ${list.length===1?"pose":"poses"} to explore`;
+ $("poseGrid").innerHTML=list.map(p=>`<article class="pose-card" tabindex="0" role="button" aria-label="Open ${p.name}" data-id="${p.id}"><div class="pose-art">${figure(p.kind)}</div><div class="pose-card-body"><h3>${p.name}</h3><p>${p.cat} · Pose guide</p><div class="pose-card-footer"><span>TRY THIS POSE</span><span class="arrow">↗</span></div></div></article>`).join("");
+ $("poseGrid").querySelectorAll(".pose-card").forEach(card=>{const open=()=>openPose(Number(card.dataset.id));card.onclick=open;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}});
+}
+function show(id){$(id).classList.add("show")}
+function hide(id){$(id).classList.remove("show")}
+function openPose(id){
+ selected=poses.find(p=>p.id===id);
+ $("poseTitle").textContent=selected.name;$("poseName").textContent=selected.name;
+ $("previewArt").innerHTML=figure(selected.kind);$("poseDescription").textContent=selected.desc;$("poseTip").textContent="💡 "+selected.tip;
+ show("poseModal");
+}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide(b.dataset.close));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m&&m.id!=="cameraModal")hide(m.id)}));
+$("startCamera").onclick=async()=>{hide("poseModal");show("cameraModal");$("cameraTitle").textContent="Match: "+selected.name;$("ghost").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(poseSvg(selected.kind));await startCamera()};
+async function startCamera(){
+ stopCamera();photoData=null;$("resultImage").src="";$("retake").disabled=true;$("download").disabled=true;$("cameraPlaceholder").classList.remove("hidden");$("cameraPlaceholder").textContent="Starting camera…";$("video").classList.remove("rear");
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+  $("video").srcObject=stream;await $("video").play();$("cameraPlaceholder").classList.add("hidden");$("cameraStatus").textContent="Line up your body with the guide, then press the shutter.";
+ }catch(err){$("cameraPlaceholder").classList.remove("hidden");$("cameraPlaceholder").textContent=err.name==="NotAllowedError"?"Camera permission was denied. Allow camera access in your browser settings and try again.":"Could not open the camera. Check that your device has a camera and that the page uses HTTPS."; $("cameraStatus").textContent=err.message||"Camera unavailable."}
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} $("video").srcObject=null}
+$("closeCamera").onclick=()=>{stopCamera();hide("cameraModal")};
+$("opacity").oninput=e=>{$("ghost").style.opacity=e.target.value/100;$("opacityValue").textContent=e.target.value+"%"};
+$("switchCamera").onclick=async()=>{facing=facing==="user"?"environment":"user";await startCamera();if(facing==="environment")$("video").classList.add("rear")};
+$("capture").onclick=()=>{
+ if(!$("video").videoWidth){$("cameraStatus").textContent="Wait for the camera preview to start.";return}
+ const v=$("video"),c=$("captureCanvas"),ctx=c.getContext("2d");c.width=v.videoWidth;c.height=v.videoHeight;
+ ctx.save();if(facing==="user"){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(v,0,0,c.width,c.height);ctx.restore();
+ photoData=c.toDataURL("image/jpeg",.92);$("resultImage").src=photoData;$("retake").disabled=false;$("download").disabled=false;show("resultModal");
+};
+function downloadPhoto(){if(!photoData)return;const a=document.createElement("a");a.href=photoData;a.download="posepal-photo.jpg";document.body.appendChild(a);a.click();a.remove()}
+$("download").onclick=downloadPhoto;$("resultDownload").onclick=downloadPhoto;
+$("retake").onclick=()=>{hide("resultModal");photoData=null};
+$("resultRetake").onclick=()=>{hide("resultModal");photoData=null};
+window.addEventListener("beforeunload",stopCamera);
+renderFilters();renderGrid();
+</script>
+</body></html>
